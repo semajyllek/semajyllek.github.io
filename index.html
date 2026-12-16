@@ -53,6 +53,10 @@
     O: { fill: O.fill,   lit: O.lit,     stroke: '#1d1c1a', glow: O.glow,         r: 0.84, val: 2 },
     P: { fill: '#e9c64b', lit: '#ffe68c', stroke: '#1d1c1a', glow: '255,215,100', r: 1.00, val: 4 },
   };
+  // One golden atom (a hydrogen's place in the molecule), shaded as polished metal; links to GitHub.
+  const GOLD = { fill: '#c9961f', lit: '#f0c64a', stroke: '#1d1c1a', glow: '255,200,60' };
+  const GOLD_LINK = { href: 'https://github.com/semajyllek', title: 'GitHub', desc: 'Everything else I\u2019ve made, code and all.' };
+  const style = a => a.gold ? GOLD : EL[a.el];
 
   // Real links, in order from atom 01; the remaining atoms get dummy links.
   const LINKS = [
@@ -224,8 +228,15 @@
 
   const boundR = Math.max(...atoms.map(a => len(a.p) + a.r));
 
-  // Links: one per atom, numbered heavy atoms first.
-  const order = atoms.map((a, i) => i).sort((x, y) => (atoms[x].el === 'H') - (atoms[y].el === 'H'));
+  // The golden atom: a random hydrogen, so it sits on the outside of the molecule.
+  const hs = atoms.map((a, i) => i).filter(i => atoms[i].el === 'H');
+  const gi0 = hs.length ? hs[Math.floor(Math.random() * hs.length)] : atoms.length - 1;
+  atoms[gi0].gold = true;
+  atoms[gi0].link = GOLD_LINK;
+  atoms[gi0].h = 0;
+
+  // Links: one per remaining atom, numbered heavy atoms first.
+  const order = atoms.map((a, i) => i).filter(i => !atoms[i].gold).sort((x, y) => (atoms[x].el === 'H') - (atoms[y].el === 'H'));
   order.forEach((ai, n) => {
     const num = String(n + 1).padStart(2, '0');
     atoms[ai].link = LINKS[n] ? { ...LINKS[n], num }
@@ -309,7 +320,7 @@
       #define N ${N}
       uniform vec4 uS[N];       // centre x, y (device px, y down), centre z (px, toward viewer), radius
       uniform vec3 uFill[N];
-      uniform float uKind[N];   // 1 = carbon, 2 = hydrogen, 0 = other
+      uniform float uKind[N];   // 1 = carbon, 2 = hydrogen, 3 = gold, 0 = other
       uniform vec3 uPaper, uLight, uDark;
       uniform float uH, uHalf, uGlowR;
       uniform int uHov;
@@ -348,6 +359,15 @@
         } else {
           col = uFill[bi];
           float ri = uS[bi].w;
+          if (uKind[bi] > 2.5) {
+            // gold: lit like polished metal, darker at the rim with a bright highlight upper left
+            vec2 nv = (p - uS[bi].xy) / ri;
+            vec3 nrm = vec3(nv.x, -nv.y, sqrt(max(1.0 - dot(nv, nv), 0.0)));
+            vec3 L = normalize(vec3(-0.55, 0.6, 0.75));
+            float diff = max(dot(nrm, L), 0.0);
+            float spec = pow(max(dot(reflect(-L, nrm), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);
+            col = col * (0.45 + 0.7 * diff) + vec3(1.0, 0.94, 0.75) * spec * 0.75;
+          }
           vec2 gi = -(p - uS[bi].xy) / max(sqrt(max(ri * ri - dd[bi] * dd[bi], 0.0)), 0.2 * ri);
           // own silhouette, coloured by whatever lies behind it (paper or another atom)
           int behind = -1; float hz = -1e9;
@@ -397,13 +417,13 @@
     gl.uniform3fv(U('uPaper'), rgb('#80ED99'));
     gl.uniform3fv(U('uLight'), rgb('#e4e3df'));
     gl.uniform3fv(U('uDark'), rgb('#1d1c1a'));
-    gl.uniform1fv(U('uKind'), new Float32Array(atoms.map(a => a.el === 'C' ? 1 : a.el === 'H' ? 2 : 0)));
+    gl.uniform1fv(U('uKind'), new Float32Array(atoms.map(a => a.gold ? 3 : a.el === 'C' ? 1 : a.el === 'H' ? 2 : 0)));
 
     const S = new Float32Array(N * 4), F = new Float32Array(N * 3);
     draw = () => {
       for (const q of proj) {
         S.set([q.x * dpr, q.y * dpr, q.z * dpr, q.r * dpr], q.i * 4);
-        const a = atoms[q.i], e = EL[a.el];
+        const a = atoms[q.i], e = style(a);
         F.set(mixRGB(e.fill, e.lit, a.h), q.i * 3);
       }
       gl.uniform4fv(uS, S);
@@ -415,7 +435,7 @@
       let g = -1, gh = 0.01;
       atoms.forEach((a, i) => { if (a.h > gh) { gh = a.h; g = i; } });
       gl.uniform1i(uHov, g);
-      gl.uniform4fv(uGlow, g >= 0 ? [...EL[atoms[g].el].glow.split(',').map(v => v / 255), gh] : [0, 0, 0, 0]);
+      gl.uniform4fv(uGlow, g >= 0 ? [...style(atoms[g]).glow.split(',').map(v => v / 255), gh] : [0, 0, 0, 0]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   } else {
@@ -425,7 +445,7 @@
       ctx.clearRect(0, 0, W, H);
       ctx.lineWidth = lineWidth();
       for (const q of [...proj].sort((a, b) => a.z - b.z)) {
-        const a = atoms[q.i], e = EL[a.el];
+        const a = atoms[q.i], e = style(a);
         ctx.beginPath();
         ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgb(${mixRGB(e.fill, e.lit, a.h).map(v => Math.round(v * 255)).join(',')})`;
@@ -451,7 +471,7 @@
     canvas.classList.toggle('over', i >= 0 && !dragging);
     if (i >= 0) {
       const L = atoms[i].link;
-      labelEl.innerHTML = `<div class="t">${L.title}<span class="n">(${L.num})</span></div><div class="rule"></div><div class="d">${L.desc}</div>`;
+      labelEl.innerHTML = `<div class="t">${L.title}${L.num ? `<span class="n">(${L.num})</span>` : ''}</div><div class="rule"></div><div class="d">${L.desc}</div>`;
       labelEl.classList.add('show');
     } else {
       labelEl.classList.remove('show');
