@@ -113,6 +113,8 @@
     { cat: 'product', href: 'https://apps.apple.com/us/app/shelfish/id6746064453', title: 'Shelfish', desc: 'iOS app: photograph your bookshelves and it catalogues every title and author.' },
     { cat: 'product', href: 'https://apps.apple.com/us/app/espvoc/id6766716573', title: 'espvoc', desc: 'iOS app: match words to translations, 4,000+ words with verb forms and example sentences. Works offline, no tracking.' },
     { cat: 'product', href: 'https://apps.apple.com/us/app/semilar/id6761459461', title: 'semilar', desc: 'iOS app: over 2,000 word puzzles, with the reasoning shown for every solution.' },
+    // no href yet: hovering shows the caption, clicking goes nowhere
+    { cat: 'product', href: null, title: 'epiphyte', desc: 'iOS app: an offline plant identifier for Oregon\u2019s plants. Coming soon to the App Store.' },
     { cat: 'research', href: 'https://semajyllek.github.io/sudoku/', title: 'Sudoku', desc: 'SOTA sudoku solver in C++, beats tdoku on 17-clue puzzles by 1.6× (Apple M4).' },
     { cat: 'tool', href: 'https://semajyllek.github.io/polysolver/', title: 'polysolver', desc: 'Exact symbolic algebra: integrals, limits, series and polynomial systems, in your browser.' },
     { cat: 'tool', href: 'https://semajyllek.github.io/decimal2frac/', title: 'decimal2frac', desc: 'Any decimal as the exact fraction a computer actually stores. Try 0.1.' },
@@ -563,7 +565,7 @@
     const i = hit(e.clientX, e.clientY);
     if (i < 0) { setHover(-1); return; }
     if (e.pointerType !== 'mouse' && hovered !== i) { setHover(i); return; } // first tap reveals, second follows
-    window.location.href = atoms[i].link.href;
+    if (atoms[i].link.href) window.location.href = atoms[i].link.href;
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', () => { dragging = false; downAt = null; canvas.classList.remove('dragging'); });
@@ -582,7 +584,8 @@
   const nav = document.getElementById('nav');
   [...order, gi0].forEach(ai => {
     const L = atoms[ai].link, a = document.createElement('a');
-    a.href = L.href; a.textContent = `${L.title} — ${L.desc}`;
+    if (L.href) a.href = L.href; else a.tabIndex = 0;
+    a.textContent = `${L.title} — ${L.desc}`;
     a.addEventListener('focus', () => { focused = ai; setHover(ai); });
     a.addEventListener('blur', () => { focused = -1; setHover(-1); });
     nav.appendChild(a);
