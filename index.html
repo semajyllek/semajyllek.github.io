@@ -53,8 +53,8 @@
     O: { fill: O.fill,   lit: O.lit,     stroke: '#1d1c1a', glow: O.glow,         r: 0.84, val: 2 },
     P: { fill: '#e9c64b', lit: '#ffe68c', stroke: '#1d1c1a', glow: '255,215,100', r: 1.00, val: 4 },
   };
-  // One golden atom (a hydrogen's place in the molecule), shaded as polished metal; links to GitHub.
-  const GOLD = { fill: '#c9961f', lit: '#f0c64a', stroke: '#1d1c1a', glow: '255,200,60' };
+  // One golden atom (a hydrogen's place in the molecule), a flat colour of its own; links to GitHub.
+  const GOLD = { fill: '#d4a017', lit: '#f5c842', stroke: '#1d1c1a', glow: '255,200,60' };
   const GOLD_LINK = { href: 'https://github.com/semajyllek', title: 'GitHub', desc: 'Everything else I\u2019ve made, code and all.' };
   const style = a => a.gold ? GOLD : EL[a.el];
 
@@ -359,15 +359,6 @@
         } else {
           col = uFill[bi];
           float ri = uS[bi].w;
-          if (uKind[bi] > 2.5) {
-            // gold: lit like polished metal, darker at the rim with a bright highlight upper left
-            vec2 nv = (p - uS[bi].xy) / ri;
-            vec3 nrm = vec3(nv.x, -nv.y, sqrt(max(1.0 - dot(nv, nv), 0.0)));
-            vec3 L = normalize(vec3(-0.55, 0.6, 0.75));
-            float diff = max(dot(nrm, L), 0.0);
-            float spec = pow(max(dot(reflect(-L, nrm), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);
-            col = col * (0.45 + 0.7 * diff) + vec3(1.0, 0.94, 0.75) * spec * 0.75;
-          }
           vec2 gi = -(p - uS[bi].xy) / max(sqrt(max(ri * ri - dd[bi] * dd[bi], 0.0)), 0.2 * ri);
           // own silhouette, coloured by whatever lies behind it (paper or another atom)
           int behind = -1; float hz = -1e9;
