@@ -526,7 +526,7 @@
 
   // Keyboard / screen-reader access: a visually hidden list of the same links.
   const nav = document.getElementById('nav');
-  order.forEach(ai => {
+  [...order, gi0].forEach(ai => {
     const L = atoms[ai].link, a = document.createElement('a');
     a.href = L.href; a.textContent = `${L.title} — ${L.desc}`;
     a.addEventListener('focus', () => { focused = ai; setHover(ai); });
