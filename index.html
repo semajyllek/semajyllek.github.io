@@ -17,14 +17,16 @@
     position: fixed; left: 0; top: 0; pointer-events: none;
     opacity: 0; transition: opacity .45s ease;
     font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif;
-    color: #2c3c94; max-width: 280px; will-change: transform;
-    background: rgba(245, 244, 240, .9); padding: 7px 10px 8px; box-shadow: 0 0 14px 6px rgba(245, 244, 240, .9); /* a paper card, so it reads over the spheres */
+    color: #16e0ff; max-width: 280px; will-change: transform;
+    /* bright cyan, a colour none of the atoms use, with a thin dark edge so it reads over paper and spheres alike */
+    text-shadow: 1px 0 0 #1d1c1a, -1px 0 0 #1d1c1a, 0 1px 0 #1d1c1a, 0 -1px 0 #1d1c1a,
+                 1px 1px 0 #1d1c1a, -1px -1px 0 #1d1c1a, 1px -1px 0 #1d1c1a, -1px 1px 0 #1d1c1a;
   }
   #label.show { opacity: 1; }
   #label .t { font-size: 15px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
   #label .n { font-weight: 400; letter-spacing: .02em; margin-left: .7em; }
-  #label .rule { border-top: 1.5px dotted #2c3c94; margin: 5px 0 7px; }
-  #label .d { font-size: 16px; font-style: italic; line-height: 1.3; color: #2c3c94; }
+  #label .rule { border-top: 2px dotted #16e0ff; filter: drop-shadow(0 0 1px #1d1c1a); margin: 5px 0 7px; }
+  #label .d { font-size: 16px; font-style: italic; line-height: 1.3; color: #16e0ff; }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
