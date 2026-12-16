@@ -6,7 +6,7 @@
 <title>&#8203;</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #80ED99; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
@@ -29,18 +29,21 @@
 
   /* profile card on the left: photo in a small rectangle, name and bio underneath */
   #me {
-    position: fixed; left: 40px; top: 50%; transform: translateY(-50%); width: 170px;
+    position: fixed; left: 40px; top: 40px; width: 170px;
     pointer-events: none;
     font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif; color: #000;
   }
   #me img { display: block; width: 170px; height: 200px; object-fit: cover; border: 1.5px solid #1d1c1a; }
   #me .name { margin-top: 10px; font-size: 17px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
   #me .bio { margin-top: 4px; font-size: 16px; font-style: italic; line-height: 1.3; }
+  #me .email { display: inline-block; margin-top: 6px; font-size: 15px; font-weight: 700; color: #000; text-decoration: none; pointer-events: auto; }
+  #me .email:hover { text-decoration: underline; }
   @media (max-width: 700px) {
     #me { left: 16px; top: 16px; transform: none; width: 110px; }
     #me img { width: 110px; height: 130px; }
     #me .name { font-size: 13px; }
     #me .bio { font-size: 12.5px; }
+    #me .email { font-size: 11.5px; }
   }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -51,7 +54,8 @@
 <aside id="me">
   <img src="avatar.jpg" alt="James T Kelly">
   <div class="name">James T Kelly</div>
-  <div class="bio">Interested in applications of computer science to processing text and speech, graphical algorithms, modeling reasoning problems.</div>
+  <div class="bio">Building what I’ve only ever dreamed of.</div>
+  <a class="email" href="mailto:mrkellyjam@gmail.com">mrkellyjam@gmail.com</a>
 </aside>
 <div id="label"></div>
 <nav class="sr" id="nav" aria-label="Links"></nav>
