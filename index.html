@@ -17,16 +17,16 @@
     position: fixed; left: 0; top: 0; pointer-events: none;
     opacity: 0; transition: opacity .45s ease;
     font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif;
-    color: #16e0ff; max-width: 380px; will-change: transform;
-    /* bright cyan, a colour none of the atoms use, with a thin dark edge so it reads over paper and spheres alike */
+    color: #000; max-width: 380px; will-change: transform;
+    /* black text with a 1px dark edge all round, which thickens the strokes */
     text-shadow: 1px 0 0 #1d1c1a, -1px 0 0 #1d1c1a, 0 1px 0 #1d1c1a, 0 -1px 0 #1d1c1a,
                  1px 1px 0 #1d1c1a, -1px -1px 0 #1d1c1a, 1px -1px 0 #1d1c1a, -1px 1px 0 #1d1c1a;
   }
   #label.show { opacity: 1; }
   #label .t { font-size: 21px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
   #label .n { font-weight: 400; letter-spacing: .02em; margin-left: .7em; }
-  #label .rule { border-top: 2px dotted #16e0ff; filter: drop-shadow(0 0 1px #1d1c1a); margin: 5px 0 7px; }
-  #label .d { font-size: 23px; font-style: italic; line-height: 1.3; color: #16e0ff; }
+  #label .rule { border-top: 2px dotted #000; filter: drop-shadow(0 0 1px #1d1c1a); margin: 5px 0 7px; }
+  #label .d { font-size: 23px; font-style: italic; line-height: 1.3; color: #000; }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
