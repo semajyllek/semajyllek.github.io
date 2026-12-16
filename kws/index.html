@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diatom</title>
+<meta name="description" content="Say the word. A wake word detector running in your browser, in English, Spanish and Mandarin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: 'Rubik Microbe'; src: url('fonts/RubikMicrobe-Regular.ttf') format('truetype'); font-display: swap; }
+  :root { --glow: 0.35; }
+  html, body { margin: 0; height: 100%; background: #0b0c0f; overflow: hidden; color: #e9e7e1;
+    font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, 'PingFang SC', 'Noto Serif SC', serif; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #word {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+    font-size: clamp(42px, 8vw, 96px); font-weight: 400; letter-spacing: .04em; white-space: nowrap;
+    color: rgba(255, 255, 255, calc(0.55 + var(--glow) * 0.45)); cursor: pointer; user-select: none;
+    text-shadow: 0 0 calc(8px + var(--glow) * 22px) rgba(255, 255, 255, calc(var(--glow) * 0.9)),
+                 0 0 calc(30px + var(--glow) * 60px) rgba(190, 210, 255, calc(var(--glow) * 0.45));
+    transition: color .6s ease; animation: breathe 6s ease-in-out infinite; background: none; border: 0; padding: 0;
+    font-family: 'Rubik Microbe', 'EB Garamond', Georgia, 'PingFang SC', 'Noto Serif SC', serif;
+  }
+  #word:focus-visible { outline: 1px dotted rgba(255, 255, 255, .4); outline-offset: 12px; }
+  @keyframes breathe { 50% { opacity: .82; } }
+  .listening #word { animation-duration: 3.2s; }
+  #hint, #caption {
+    position: fixed; left: 50%; transform: translateX(-50%); font-style: italic; letter-spacing: .03em;
+    color: rgba(233, 231, 225, .5); white-space: nowrap; pointer-events: none; transition: opacity .8s ease;
+  }
+  #hint { top: calc(50% + clamp(44px, 6.8vw, 80px)); font-size: 17px; }
+  #caption { top: calc(50% - clamp(58px, 7.6vw, 94px)); font-size: 16px; opacity: 0; }
+  #caption.show { opacity: 1; }
+  #hint.error { color: #f0a088; }
+  nav.langs { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; }
+  nav.langs button, #home {
+    background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 15px; letter-spacing: .09em;
+    color: rgba(233, 231, 225, .42); cursor: pointer; text-decoration: none; text-transform: lowercase;
+  }
+  nav.langs button[aria-pressed="true"] { color: rgba(255, 255, 255, .92); border-bottom: 1px dotted rgba(255, 255, 255, .6); }
+  nav.langs button:hover, #home:hover { color: rgba(255, 255, 255, .85); }
+  #home { position: fixed; top: 20px; left: 24px; }
+  #level { position: fixed; bottom: 0; left: 0; height: 1px; width: 0; background: rgba(255, 255, 255, .25); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<a id="home" href="../">← home</a>
+<p id="caption" aria-hidden="true"></p>
+<button id="word" aria-label="Start listening">diatom</button>
+<p id="hint" aria-live="polite">touch the word, then say it</p>
+<nav class="langs" aria-label="Language">
+  <button data-lang="en" aria-pressed="true">english</button>
+  <button data-lang="es" aria-pressed="false">español</button>
+  <button data-lang="zh" aria-pressed="false">中文</button>
+</nav>
+<div id="level"></div>
+<p class="sr">Each time you say the word, a diatom appears and drifts across the screen. Nothing you say leaves your
+  device: the listening runs here, in your browser.</p>
+<script src="cutout.js?v=2"></script>
+<script src="diatom.js?v=2"></script>
+</body>
+</html>
