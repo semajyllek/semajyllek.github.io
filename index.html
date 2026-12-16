@@ -18,9 +18,8 @@
     opacity: 0; transition: opacity .45s ease;
     font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif;
     color: #000; max-width: 380px; will-change: transform;
-    /* black text with a 1px dark edge all round, which thickens the strokes */
-    text-shadow: 1px 0 0 #1d1c1a, -1px 0 0 #1d1c1a, 0 1px 0 #1d1c1a, 0 -1px 0 #1d1c1a,
-                 1px 1px 0 #1d1c1a, -1px -1px 0 #1d1c1a, 1px -1px 0 #1d1c1a, -1px 1px 0 #1d1c1a;
+    /* black text, strokes thickened slightly by a half-pixel edge */
+    text-shadow: 0.5px 0 0 #000, -0.5px 0 0 #000, 0 0.5px 0 #000, 0 -0.5px 0 #000;
   }
   #label.show { opacity: 1; }
   #label .t { font-size: 21px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
