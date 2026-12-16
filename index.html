@@ -27,11 +27,32 @@
   #label .rule { border-top: 2px dotted #000; filter: drop-shadow(0 0 1px #1d1c1a); margin: 5px 0 7px; }
   #label .d { font-size: 23px; font-style: italic; line-height: 1.3; color: #000; }
 
+  /* profile card on the left: photo in a small rectangle, name and bio underneath */
+  #me {
+    position: fixed; left: 40px; top: 50%; transform: translateY(-50%); width: 170px;
+    pointer-events: none;
+    font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif; color: #000;
+  }
+  #me img { display: block; width: 170px; height: 200px; object-fit: cover; border: 1.5px solid #1d1c1a; }
+  #me .name { margin-top: 10px; font-size: 17px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
+  #me .bio { margin-top: 4px; font-size: 16px; font-style: italic; line-height: 1.3; }
+  @media (max-width: 700px) {
+    #me { left: 16px; top: 16px; transform: none; width: 110px; }
+    #me img { width: 110px; height: 130px; }
+    #me .name { font-size: 13px; }
+    #me .bio { font-size: 12.5px; }
+  }
+
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
+<aside id="me">
+  <img src="avatar.jpg" alt="James T Kelly">
+  <div class="name">James T Kelly</div>
+  <div class="bio">Interested in applications of computer science to processing text and speech, graphical algorithms, modeling reasoning problems.</div>
+</aside>
 <div id="label"></div>
 <nav class="sr" id="nav" aria-label="Links"></nav>
 
