@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #f5f4f0; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #80ED99; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
   canvas.dragging { cursor: grabbing; }
   canvas.over { cursor: pointer; }
@@ -393,7 +393,7 @@
     const uS = U('uS'), uFill = U('uFill'), uH = U('uH'), uHalf = U('uHalf'),
           uGlowR = U('uGlowR'), uHov = U('uHov'), uGlow = U('uGlow');
     const rgb = h => hex(h).map(v => v / 255);
-    gl.uniform3fv(U('uPaper'), rgb('#f5f4f0'));
+    gl.uniform3fv(U('uPaper'), rgb('#80ED99'));
     gl.uniform3fv(U('uLight'), rgb('#e4e3df'));
     gl.uniform3fv(U('uDark'), rgb('#1d1c1a'));
     gl.uniform1fv(U('uKind'), new Float32Array(atoms.map(a => a.el === 'C' ? 1 : a.el === 'H' ? 2 : 0)));
