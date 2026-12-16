@@ -46,6 +46,14 @@
     #me .email { font-size: 11.5px; }
   }
 
+  /* colour key, bottom left */
+  #key {
+    position: fixed; left: 40px; bottom: 32px; margin: 0; padding: 0; list-style: none; pointer-events: none;
+    font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif; color: #000; font-size: 16px; line-height: 1.6;
+  }
+  #key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #1d1c1a; margin-right: 8px; vertical-align: -1px; }
+  @media (max-width: 700px) { #key { left: 16px; bottom: 16px; font-size: 13px; } }
+
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
@@ -58,6 +66,7 @@
   <a class="email" href="mailto:mrkellyjam@gmail.com">mrkellyjam@gmail.com</a>
 </aside>
 <div id="label"></div>
+<ul id="key" aria-hidden="true"></ul>
 <nav class="sr" id="nav" aria-label="Links"></nav>
 
 <script>
@@ -81,17 +90,34 @@
   // One golden atom (a hydrogen's place in the molecule), a flat colour of its own; links to GitHub.
   const GOLD = { fill: '#d4a017', lit: '#f5c842', stroke: '#1d1c1a', glow: '255,200,60' };
   const GOLD_LINK = { href: 'https://github.com/semajyllek', title: 'GitHub', desc: 'Everything else I\u2019ve made, code and all.' };
-  const style = a => a.gold ? GOLD : EL[a.el];
+  // Link atoms are coloured by category instead of by element.
+  // kind drives the seams in the shader: 1 = light seams (black atoms), 2 = dark (white atoms), 0 = dark.
+  const CATS = {
+    product:  { name: 'Products',     fill: '#4a5ba8', lit: '#7f93ec', stroke: '#1d1c1a', glow: '110,140,255', kind: 0 },
+    tool:     { name: 'Tools',        fill: '#211f20', lit: '#4d5160', stroke: 'rgba(245,244,240,0.92)', glow: '150,165,255', kind: 1 },
+    research: { name: 'Research',     fill: '#e4623b', lit: '#ff9b70', stroke: '#1d1c1a', glow: '255,140,95', kind: 0 },
+    art:      { name: 'Games & art',  fill: '#ffffff', lit: '#fff3c8', stroke: '#1d1c1a', glow: '255,205,110', kind: 2 },
+  };
+  const style = a => a.gold ? GOLD : (a.link && CATS[a.link.cat]) || EL[a.el];
+  const kindOf = a => {
+    if (a.gold) return 3;
+    const c = a.link && CATS[a.link.cat];
+    if (c) return c.kind;
+    return a.el === 'C' ? 1 : a.el === 'H' ? 2 : 0;
+  };
 
   // Real links, in order from atom 01; the remaining atoms get dummy links.
+  // cat: product | tool | research | art (see CATS above).
   const LINKS = [
-    { href: 'https://semajyllek.github.io/kws-demo/', title: 'Keyword spotting', desc: 'Say the word, and a diatom appears. In English, Spanish or Mandarin.' },
-    { href: 'https://semajyllek.github.io/sudoku/', title: 'Sudoku', desc: 'SOTA sudoku solver in C++, beats tdoku on 17-clue puzzles by 1.6× (Apple M4).' },
-    { href: 'https://semajyllek.github.io/polysolver/', title: 'polysolver', desc: 'Exact symbolic algebra: integrals, limits, series and polynomial systems, in your browser.' },
-    { href: 'https://semajyllek.github.io/decimal2frac/', title: 'decimal2frac', desc: 'Any decimal as the exact fraction a computer actually stores. Try 0.1.' },
-    { href: 'https://semajyllek.github.io/sticky-flower-filler/', title: 'Sticky Flower Filler', desc: 'Pour sticky droplets into a flower\u2019s outline until the photo blooms through.' },
-    { href: 'https://semajyllek.github.io/diskpack/', title: 'diskpack', desc: 'Fast Python polygon filler: packs circles denser than Shapely, and 12–30× faster at matching density. Draw a shape and watch it fill.' },
-    { href: 'https://github.com/semajyllek/imret', title: 'imret', desc: 'C++ image retrieval: 100% accurate on WikiArt gallery photos, ~6× faster than brute-force ORB matching at 1,000 images. Code on GitHub.' },
+    { cat: 'product', href: 'https://semajyllek.github.io/kws-demo/', title: 'Keyword spotting', desc: 'Say the word, and a diatom appears. In English, Spanish or Mandarin.' },
+    { cat: 'product', href: 'https://apps.apple.com/us/app/shelfish/id6746064453', title: 'Shelfish', desc: 'iOS app: photograph your bookshelves and it catalogues every title and author.' },
+    { cat: 'product', href: 'https://apps.apple.com/us/app/espvoc/id6766716573', title: 'espvoc', desc: 'iOS app: match words to translations, 4,000+ words with verb forms and example sentences. Works offline, no tracking.' },
+    { cat: 'product', href: 'https://apps.apple.com/us/app/semilar/id6761459461', title: 'semilar', desc: 'iOS app: over 2,000 word puzzles, with the reasoning shown for every solution.' },
+    { cat: 'research', href: 'https://semajyllek.github.io/sudoku/', title: 'Sudoku', desc: 'SOTA sudoku solver in C++, beats tdoku on 17-clue puzzles by 1.6× (Apple M4).' },
+    { cat: 'tool', href: 'https://semajyllek.github.io/polysolver/', title: 'polysolver', desc: 'Exact symbolic algebra: integrals, limits, series and polynomial systems, in your browser.' },
+    { cat: 'tool', href: 'https://semajyllek.github.io/decimal2frac/', title: 'decimal2frac', desc: 'Any decimal as the exact fraction a computer actually stores. Try 0.1.' },
+    { cat: 'tool', href: 'https://github.com/semajyllek/imret', title: 'imret', desc: 'C++ image retrieval: 100% accurate on WikiArt gallery photos, ~6× faster than brute-force ORB matching at 1,000 images. Code on GitHub.' },
+    { cat: 'art', href: 'https://semajyllek.github.io/sticky-flower-filler/', title: 'Sticky Flower Filler', desc: 'Pour sticky droplets into a flower\u2019s outline until the photo blooms through.' },
   ];
 
   // Dummy links — one per atom. Replace with real ones later.
@@ -106,7 +132,7 @@
     'An unwritten chapter.',
   ];
 
-  const NODES = 10;       // total atoms (every atom is a link)
+  const NODES = Math.max(10, LINKS.length + 1); // total atoms: every link plus the golden GitHub atom
   const BASE = 0.0013;    // auto-rotation speed (radians per frame)
 
   // ---------------------------------------------------------------------------
@@ -434,7 +460,7 @@
     gl.uniform3fv(U('uPaper'), rgb('#80ED99'));
     gl.uniform3fv(U('uLight'), rgb('#e4e3df'));
     gl.uniform3fv(U('uDark'), rgb('#1d1c1a'));
-    gl.uniform1fv(U('uKind'), new Float32Array(atoms.map(a => a.gold ? 3 : a.el === 'C' ? 1 : a.el === 'H' ? 2 : 0)));
+    gl.uniform1fv(U('uKind'), new Float32Array(atoms.map(kindOf)));
 
     const S = new Float32Array(N * 4), F = new Float32Array(N * 3);
     draw = () => {
@@ -540,6 +566,15 @@
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', () => { dragging = false; downAt = null; canvas.classList.remove('dragging'); });
   canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !dragging) { mouse = null; setHover(-1); } });
+
+  // Colour key: one row per category in use, plus the golden atom.
+  const key = document.getElementById('key');
+  const used = Object.keys(CATS).filter(c => LINKS.some(L => L.cat === c));
+  [...used.map(c => CATS[c]), { name: 'GitHub', fill: GOLD.fill }].forEach(c => {
+    const li = document.createElement('li');
+    li.innerHTML = `<i style="background:${c.fill}"></i>${c.name}`;
+    key.appendChild(li);
+  });
 
   // Keyboard / screen-reader access: a visually hidden list of the same links.
   const nav = document.getElementById('nav');
