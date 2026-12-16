@@ -124,18 +124,6 @@
     { cat: 'art', href: 'https://semajyllek.github.io/sticky-flower-filler/', title: 'Sticky Flower Filler', desc: 'Pour sticky droplets into a flower\u2019s outline until the photo blooms through.' },
   ];
 
-  // Dummy links — one per atom. Replace with real ones later.
-  const DESCRIPTIONS = [
-    'A placeholder link; its description will go here.',
-    'Somewhere worth going, eventually.',
-    'Dummy destination, awaiting content.',
-    'Notes, writing, or something else entirely.',
-    'A short line describing where this leads.',
-    'Not yet connected to anything.',
-    'Reserved for a future page.',
-    'An unwritten chapter.',
-  ];
-
   const NODES = Math.max(10, LINKS.length + 1); // total atoms: every link plus the golden GitHub atom
   const BASE = 0.0013;    // auto-rotation speed (radians per frame)
 
@@ -295,8 +283,7 @@
   const order = atoms.map((a, i) => i).filter(i => !atoms[i].gold).sort((x, y) => (atoms[x].el === 'H') - (atoms[y].el === 'H'));
   order.forEach((ai, n) => {
     const num = String(n + 1).padStart(2, '0');
-    atoms[ai].link = LINKS[n] ? { ...LINKS[n], num }
-      : { href: '#link-' + num, title: 'Link ' + num, num, desc: DESCRIPTIONS[n % DESCRIPTIONS.length] };
+    atoms[ai].link = LINKS[n] ? { ...LINKS[n], num } : null; // a spare atom, if the molecule came out large, is not a link
     atoms[ai].h = 0; // hover intensity
   });
 
@@ -513,6 +500,7 @@
   const hit = frontAt;
 
   function setHover(i) {
+    if (i >= 0 && !atoms[i].link) i = -1;
     if (i === hovered) return;
     hovered = i;
     canvas.classList.toggle('over', i >= 0 && !dragging);
@@ -565,7 +553,7 @@
     const i = hit(e.clientX, e.clientY);
     if (i < 0) { setHover(-1); return; }
     if (e.pointerType !== 'mouse' && hovered !== i) { setHover(i); return; } // first tap reveals, second follows
-    if (atoms[i].link.href) window.location.href = atoms[i].link.href;
+    if (atoms[i].link && atoms[i].link.href) window.location.href = atoms[i].link.href;
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', () => { dragging = false; downAt = null; canvas.classList.remove('dragging'); });
@@ -582,7 +570,7 @@
 
   // Keyboard / screen-reader access: a visually hidden list of the same links.
   const nav = document.getElementById('nav');
-  [...order, gi0].forEach(ai => {
+  [...order.filter(ai => atoms[ai].link), gi0].forEach(ai => {
     const L = atoms[ai].link, a = document.createElement('a');
     if (L.href) a.href = L.href; else a.tabIndex = 0;
     a.textContent = `${L.title} — ${L.desc}`;
