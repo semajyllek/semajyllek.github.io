@@ -27,7 +27,7 @@
   #label .rule { border-top: 2px dotted #000; filter: drop-shadow(0 0 1px #1d1c1a); margin: 5px 0 7px; }
   #label .d { font-size: 23px; font-style: italic; line-height: 1.3; color: #000; }
 
-  /* profile card on the left: photo in a small rectangle, name and bio underneath */
+  /* profile card on the left: photo in a small rectangle, name and email underneath */
   #me {
     position: fixed; left: 40px; top: 40px; width: 170px;
     pointer-events: none;
@@ -35,14 +35,12 @@
   }
   #me img { display: block; width: 170px; height: 200px; object-fit: cover; border: 1.5px solid #1d1c1a; }
   #me .name { margin-top: 10px; font-size: 17px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
-  #me .bio { margin-top: 4px; font-size: 16px; font-style: italic; line-height: 1.3; }
   #me .email { display: inline-block; margin-top: 6px; font-size: 15px; font-weight: 700; color: #000; text-decoration: none; pointer-events: auto; }
   #me .email:hover { text-decoration: underline; }
   @media (max-width: 700px) {
     #me { left: 16px; top: 16px; transform: none; width: 110px; }
     #me img { width: 110px; height: 130px; }
     #me .name { font-size: 13px; }
-    #me .bio { font-size: 12.5px; }
     #me .email { font-size: 11.5px; }
   }
 
@@ -52,6 +50,7 @@
     font-family: 'EB Garamond', Garamond, 'Iowan Old Style', Palatino, Georgia, serif; color: #000; font-size: 16px; line-height: 1.6;
   }
   #key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #1d1c1a; margin-right: 8px; vertical-align: -1px; }
+  #key li { text-transform: lowercase; }
   @media (max-width: 700px) { #key { left: 16px; bottom: 16px; font-size: 13px; } }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -62,7 +61,6 @@
 <aside id="me">
   <img src="avatar.jpg" alt="James T Kelly">
   <div class="name">James T Kelly</div>
-  <div class="bio">Building what I’ve only ever dreamed of.</div>
   <a class="email" href="mailto:mrkellyjam@gmail.com">mrkellyjam@gmail.com</a>
 </aside>
 <div id="label"></div>
@@ -89,11 +87,11 @@
   };
   // One golden atom (a hydrogen's place in the molecule), a flat colour of its own; links to GitHub.
   const GOLD = { fill: '#d4a017', lit: '#f5c842', stroke: '#1d1c1a', glow: '255,200,60' };
-  const GOLD_LINK = { href: 'https://github.com/semajyllek', title: 'GitHub', desc: 'Everything else I\u2019ve made, code and all.' };
+  const GOLD_LINK = { href: 'https://github.com/semajyllek', title: 'GitHub', desc: '' };
   // Link atoms are coloured by category instead of by element.
   // kind drives the seams in the shader: 1 = light seams (black atoms), 2 = dark (white atoms), 0 = dark.
   const CATS = {
-    product:  { name: 'Products',     fill: '#4a5ba8', lit: '#7f93ec', stroke: '#1d1c1a', glow: '110,140,255', kind: 0 },
+    product:  { name: 'Products', note: '(some unreleased)', fill: '#4a5ba8', lit: '#7f93ec', stroke: '#1d1c1a', glow: '110,140,255', kind: 0 },
     tool:     { name: 'Tools',        fill: '#211f20', lit: '#4d5160', stroke: 'rgba(245,244,240,0.92)', glow: '150,165,255', kind: 1 },
     research: { name: 'Research',     fill: '#e4623b', lit: '#ff9b70', stroke: '#1d1c1a', glow: '255,140,95', kind: 0 },
     art:      { name: 'Games & art',  fill: '#ffffff', lit: '#fff3c8', stroke: '#1d1c1a', glow: '255,205,110', kind: 2 },
@@ -507,7 +505,7 @@
     canvas.classList.toggle('over', i >= 0 && !dragging);
     if (i >= 0) {
       const L = atoms[i].link;
-      labelEl.innerHTML = `<div class="t">${L.title}${L.num ? `<span class="n">(${L.num})</span>` : ''}</div><div class="rule"></div><div class="d">${L.desc}</div>`;
+      labelEl.innerHTML = `<div class="t">${L.title}${L.num ? `<span class="n">(${L.num})</span>` : ''}</div>${L.desc ? `<div class="rule"></div><div class="d">${L.desc}</div>` : ''}`;
       labelEl.classList.add('show');
     } else {
       labelEl.classList.remove('show');
@@ -565,7 +563,7 @@
   const used = Object.keys(CATS).filter(c => LINKS.some(L => L.cat === c));
   [...used.map(c => CATS[c]), { name: 'GitHub', fill: GOLD.fill }].forEach(c => {
     const li = document.createElement('li');
-    li.innerHTML = `<i style="background:${c.fill}"></i>${c.name}`;
+    li.innerHTML = `<i style="background:${c.fill}"></i>${c.name}${c.note ? ` <span style="opacity:.6">${c.note}</span>` : ''}`;
     key.appendChild(li);
   });
 
@@ -574,7 +572,7 @@
   [...order.filter(ai => atoms[ai].link), gi0].forEach(ai => {
     const L = atoms[ai].link, a = document.createElement('a');
     if (L.href) a.href = L.href; else a.tabIndex = 0;
-    a.textContent = `${L.title} — ${L.desc}`;
+    a.textContent = L.desc ? `${L.title} — ${L.desc}` : L.title;
     a.addEventListener('focus', () => { focused = ai; setHover(ai); });
     a.addEventListener('blur', () => { focused = -1; setHover(-1); });
     nav.appendChild(a);
